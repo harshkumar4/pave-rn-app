@@ -1,112 +1,152 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { Colors, Fonts } from '@/constants/theme';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+const checklist = [
+  'Confirm recommenders and share your brag sheet.',
+  'Pick 2–3 colleges to request an early read from.',
+  'Draft a 250-word “why us” response for your top school.',
+];
+
+const resources = [
+  { title: 'Essay library', description: 'Winning examples + tone analysis.' },
+  { title: 'Major explorer', description: 'Match your interests to programs.' },
+  { title: 'Interview prep', description: 'Practice prompts and rubrics.' },
+  { title: 'Financial aid hub', description: 'FAFSA/CSS reminders and links.' },
+];
+
+export default function ResourcesScreen() {
+  const { width } = useWindowDimensions();
+  const isLarge = width >= 1024;
+  const isTablet = width >= 768;
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ThemedView style={styles.headerCard}>
+        <ThemedText type="title" style={styles.title}>
+          Your toolkit
+        </ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Everything you need to keep momentum: checklists, resources, and guidance from PaveTheWay.
         </ThemedText>
       </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
+
+      <ThemedView style={styles.section}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>
+          This week&apos;s checklist
         </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
+        <View style={styles.list}>
+          {checklist.map((item) => (
+            <View key={item} style={styles.listRow}>
+              <View style={styles.bullet} />
+              <ThemedText>{item}</ThemedText>
+            </View>
+          ))}
+        </View>
+      </ThemedView>
+
+      <ThemedView style={styles.section}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>
+          Resource library
         </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+        <View style={styles.grid}>
+          {resources.map((resource) => (
+            <View
+              key={resource.title}
+              style={[
+                styles.card,
+                isLarge ? styles.cardThird : isTablet ? styles.cardHalf : styles.cardFull,
+              ]}>
+              <ThemedText type="defaultSemiBold" style={styles.cardTitle}>
+                {resource.title}
+              </ThemedText>
+              <ThemedText style={styles.cardSubtitle}>{resource.description}</ThemedText>
+            </View>
+          ))}
+        </View>
+      </ThemedView>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: 'row',
+  content: {
+    padding: 20,
+    gap: 16,
+    paddingBottom: 28,
+  },
+  headerCard: {
+    backgroundColor: '#E0F2FE',
+    borderRadius: 16,
+    padding: 18,
     gap: 8,
+  },
+  title: {
+    fontFamily: Fonts.rounded,
+    color: Colors.light.text,
+  },
+  subtitle: {
+    color: '#475467',
+    lineHeight: 20,
+  },
+  section: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  sectionTitle: {
+    color: Colors.light.text,
+  },
+  list: {
+    gap: 12,
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  bullet: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.light.tint,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  card: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    padding: 14,
+    gap: 6,
+  },
+  cardFull: {
+    flexBasis: '100%',
+  },
+  cardHalf: {
+    flexBasis: '48%',
+  },
+  cardThird: {
+    flexBasis: '31%',
+  },
+  cardTitle: {
+    color: Colors.light.text,
+  },
+  cardSubtitle: {
+    color: '#475467',
   },
 });

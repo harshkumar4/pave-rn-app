@@ -1,50 +1,60 @@
-# Welcome to your Expo app 👋
+# PaveTheWay.AI – Mobile App (Frontend)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+React Native / Expo Router app for the admissions companion experience. This build includes:
 
-## Get started
+- Token-based authentication screens (login + optional register) wired for a Django REST API.
+- Token persistence via SecureStore and an auth gate that routes users to the dashboard once signed in.
+- Global state with Redux Toolkit (clean separation of services → store → UI).
+- A static dashboard + resources screen inspired by PaveTheWay’s brand, ready to wire to live data.
 
-1. Install dependencies
+## Prerequisites
 
-   ```bash
-   npm install
-   ```
+- Node 18+ and npm
+- Expo CLI (`npx expo`)
+- A Django REST API that exposes `POST /auth/login/` and `POST /auth/register/` and returns a token in `token` or `access`.
 
-2. Start the app
+## Environment
 
-   ```bash
-   npx expo start
-   ```
+The frontend reads the API base from `EXPO_PUBLIC_API_URL`. Create a `.env` file in the project root:
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+EXPO_PUBLIC_API_URL=http://localhost:8000/api
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Update the URL if your backend runs elsewhere or under a different path.
 
-## Learn more
+## Install & run
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm install
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Press `a`/`i`/`w` in the Expo CLI to open Android, iOS, or web respectively.
 
-## Join the community
+## Auth flow
 
-Join our community of developers creating universal apps.
+- `services/api-client.ts` / `services/auth-service.ts` – API layer.
+- `store/authSlice.ts` – Redux Toolkit slice with thunks for login/register/hydrate/logout.
+- `providers/auth-provider.tsx` – Redux Provider wrapper + `useAuth` hook for UI consumption.
+- `app/(auth)/login.tsx` – email/password sign-in; on success stores the token and routes to the dashboard.
+- `app/(auth)/register.tsx` – optional account creation; if the backend returns a token the user is kept signed in, otherwise they’re routed to login.
+- Tokens are stored in **SecureStore** (`expo-secure-store`) under the key `ptw_auth_token`.
+- Routing guard lives in `app/_layout.tsx` and will redirect unauthenticated users to `/login`.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Dashboard
+
+- `app/(tabs)/index.tsx` – greeting, priority cards, deadline list, and quick wins (static data for now).
+- `app/(tabs)/explore.tsx` – “Resources” view with checklist and library tiles.
+
+## Notes & assumptions
+
+- API endpoints are assumed to be `/auth/login/` and `/auth/register/` under `EXPO_PUBLIC_API_URL`.
+- Responses should include a `token` (preferred) or `access` field and may include a `user` object with `name`/`email`.
+- Secrets are never hard-coded; configure via `.env`.
+
+## What’s next
+
+- Wire dashboard cards to live Django endpoints (essays, recs, deadlines).
+- Add token refresh handling if using JWT (refresh flow not implemented here).
+- Add analytics/telemetry and richer error states as needed.
